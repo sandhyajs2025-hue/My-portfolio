@@ -6,7 +6,7 @@ import Projects from './components/projects'
 import Skills from './components/Skills'
 import Experience from './components/experience'
 import Education from './components/Education'
-import Contact from './components/contact';
+import Contact from "./components/Contact";
 import Achievements from './components/Achievements';
 
 export default function App() {
