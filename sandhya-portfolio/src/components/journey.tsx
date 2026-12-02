@@ -26,16 +26,16 @@ const milestones = [
     label: 'ACADEMIC SCORE',
   },
   {
-    year: '2023',
-    range: '2023 – 2026',
-    title: 'Bachelor of Computer Applications',
-    subtitle: 'Data Science',
-    description:
-      'Pursued a BCA with specialization in Data Science at Amrita Vishwa Vidyapeetham, Mysuru.',
-    icon: Code2,
-    stat: 'BCA',
-    label: 'DEGREE',
-  },
+  year: '2023',
+  range: '2023 – 2026',
+  title: 'Bachelor of Arts',
+  subtitle: 'English Major and Computer Animation',
+  description:
+    'Completed a Bachelor of Arts (B.A.) in English Major and Computer Animation at St. Aloysius (Deemed to be University), Mangaluru, with a CGPA of 7.94.',
+  icon: Code2,
+  stat: '7.94',
+  label: 'CGPA',
+},
   {
     year: '2025',
     range: 'EXPERIENCE',

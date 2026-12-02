@@ -1,224 +1,368 @@
-import React, { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  Award,
-  Building2,
-  CalendarDays,
-  Clock,
-  ExternalLink,
-  Download,
-} from 'lucide-react';
-import './Achievements.css';
 
-gsap.registerPlugin(ScrollTrigger);
+import React, { useEffect, useState } from "react";
+import "./Achievements.css";
 
-const CERTIFICATE = '/Certificates/3d-animation-internship.pdf';
+const certificates = Array.from(
+  { length: 12 },
+  (_, index) => `/certificate/certificate${index + 1}.jpeg`
+);
 
-const Achievements = () => {
-  const sectionRef = useRef<HTMLElement>(null);
+const internshipPDF = "/certificate/3d-animation-internship.pdf";
+const digitalCertificate = "/certificate/certificate13.jpeg";
 
+type ViewerMode = "ey" | "digital" | null;
+
+const Achievements: React.FC = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
+  const [viewerMode, setViewerMode] = useState<ViewerMode>(null);
+
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const [activeTitle, setActiveTitle] = useState("");
+  const [activeDescription, setActiveDescription] = useState("");
+
+  // Automatic EY slideshow
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
-          toggleActions: 'play none none none',
-        },
-      });
+    if (viewerOpen || descriptionOpen) return;
 
-      tl.from('.achievement-heading', {
-        opacity: 0,
-        y: 60,
-        duration: 0.8,
-        ease: 'power3.out',
-      })
-        .from(
-          '.achievement-showcase',
-          {
-            opacity: 0,
-            scale: 0.94,
-            y: 50,
-            duration: 0.8,
-            ease: 'power3.out',
-          },
-          '-=0.35'
-        )
-        .from(
-          '.achievement-side-panel',
-          {
-            x: -100,
-            opacity: 0,
-            duration: 1,
-            ease: 'power3.out',
-          },
-          '-=0.5'
-        )
-        .from(
-          '.achievement-details',
-          {
-            x: -50,
-            opacity: 0,
-            duration: 0.8,
-            ease: 'power3.out',
-          },
-          '-=0.5'
-        )
-        .from(
-          '.achievement-preview-area',
-          {
-            x: 80,
-            opacity: 0,
-            scale: 0.85,
-            duration: 1,
-            ease: 'back.out(1.4)',
-          },
-          '-=0.6'
-        )
-        .from(
-          '.achievement-btn',
-          {
-            y: 30,
-            opacity: 0,
-            stagger: 0.2,
-            duration: 0.6,
-            ease: 'power3.out',
-          },
-          '-=0.3'
+    const timer = window.setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % certificates.length);
+    }, 3000);
+
+    return () => window.clearInterval(timer);
+  }, [viewerOpen, descriptionOpen]);
+
+  // Keyboard controls
+  useEffect(() => {
+    if (!viewerOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setViewerOpen(false);
+
+      if (viewerMode === "ey" && event.key === "ArrowRight") {
+        setViewerIndex((prev) => (prev + 1) % certificates.length);
+      }
+
+      if (viewerMode === "ey" && event.key === "ArrowLeft") {
+        setViewerIndex(
+          (prev) => (prev - 1 + certificates.length) % certificates.length
         );
-    }, sectionRef);
+      }
+    };
 
-    return () => ctx.revert();
-  }, []);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [viewerOpen, viewerMode]);
+
+  const openEYViewer = (index: number) => {
+    setViewerMode("ey");
+    setViewerIndex(index);
+    setViewerOpen(true);
+  };
+
+  const openDigitalViewer = () => {
+    setViewerMode("digital");
+    setViewerOpen(true);
+  };
+
+  const previousViewer = () => {
+    setViewerIndex(
+      (prev) => (prev - 1 + certificates.length) % certificates.length
+    );
+  };
+
+  const nextViewer = () => {
+    setViewerIndex((prev) => (prev + 1) % certificates.length);
+  };
+
+  const previousSlide = () => {
+    setCurrentSlide(
+      (prev) => (prev - 1 + certificates.length) % certificates.length
+    );
+  };
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % certificates.length);
+  };
+
+  const showDescription = (title: string, description: string) => {
+    setActiveTitle(title);
+    setActiveDescription(description);
+    setDescriptionOpen(true);
+  };
+
+  const eyDescription =
+    "A collection of 12 certificates earned through EY Learning Programmes. These programmes cover different topics and helped develop knowledge, explore new concepts and strengthen professional learning.";
 
   return (
-    <section
-      id="achievements"
-      className="achievement-section"
-      ref={sectionRef}
-    >
-      <div className="achievement-decoration decoration-one" />
-      <div className="achievement-decoration decoration-two" />
+    <section className="achievements-section" id="achievements">
+      <div className="achievements-container">
 
-      {/* Heading */}
-      <div className="achievement-heading">
-        <div className="achievement-eyebrow">
-          <Award size={16} />
-          <span>MY ACHIEVEMENTS</span>
+        <header className="achievements-heading">
+          <span className="achievements-eyebrow">MY MILESTONES</span>
+          <h2>
+            Achievements <span>& Certifications</span>
+          </h2>
+          <p>
+            A collection of my learning experiences and accomplishments.
+          </p>
+        </header>
+
+        <div className="achievements-grid">
+
+          {/* CARD 1: INTERNSHIP */}
+          <article className="achievement-gallery-card">
+            <div className="gallery-card-heading">
+              <span>01</span>
+              <span>INTERNSHIP</span>
+            </div>
+
+            <div className="gallery-certificate">
+              <iframe
+                src={`${internshipPDF}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
+                title="3D Animation Internship Certificate"
+              />
+            </div>
+
+            <div className="gallery-card-bottom">
+              <div className="gallery-card-label">
+                <h3>3D Animation Internship</h3>
+                <span>EMC Advertising Agency</span>
+              </div>
+
+              <button
+                className="description-button"
+                onClick={() =>
+                  showDescription(
+                    "3D Animation Internship",
+                    "Successfully completed a 60-hour internship programme as a 3D Animation Artist at EMC Advertising Agency, Calicut, in June 2025. Gained practical experience in animation, creative design and visual content development."
+                  )
+                }
+              >
+                View Description ↗
+              </button>
+            </div>
+
+            <div className="internship-actions">
+              <a
+                href={internshipPDF}
+                target="_blank"
+                rel="noreferrer"
+                className="internship-link"
+              >
+                View PDF
+              </a>
+              <a
+                href={internshipPDF}
+                download
+                className="internship-link"
+              >
+                Download PDF
+              </a>
+            </div>
+          </article>
+
+          {/* CARD 2: EY CERTIFICATES */}
+          <article className="achievement-gallery-card">
+            <div className="gallery-card-heading">
+              <span>02</span>
+              <span>EY CERTIFICATIONS</span>
+            </div>
+
+            <div className="gallery-certificate ey-certificate">
+              <button
+                className="gallery-image-button"
+                onClick={() => openEYViewer(currentSlide)}
+                aria-label="Open EY certificate"
+              >
+                <img
+                  key={currentSlide}
+                  src={certificates[currentSlide]}
+                  alt={`EY certificate ${currentSlide + 1}`}
+                />
+              </button>
+
+              <button
+                className="gallery-arrow gallery-prev"
+                onClick={previousSlide}
+                aria-label="Previous certificate"
+              >
+                &#10094;
+              </button>
+
+              <button
+                className="gallery-arrow gallery-next"
+                onClick={nextSlide}
+                aria-label="Next certificate"
+              >
+                &#10095;
+              </button>
+
+              <span className="gallery-counter">
+                {String(currentSlide + 1).padStart(2, "0")} / 12
+              </span>
+            </div>
+
+            <div className="gallery-card-bottom">
+              <div className="gallery-card-label">
+                <h3>EY Learning Programmes</h3>
+                <span>Ernst & Young Associates LLP</span>
+              </div>
+
+              <button
+                className="description-button"
+                onClick={() =>
+                  showDescription("EY Learning Programmes", eyDescription)
+                }
+              >
+                View Description ↗
+              </button>
+            </div>
+          </article>
+
+          {/* CARD 3: DIGITAL APPLICATION FUNDAMENTALS */}
+          <article className="achievement-gallery-card">
+            <div className="gallery-card-heading">
+              <span>03</span>
+              <span>DIGITAL CERTIFICATION</span>
+            </div>
+
+            <div className="gallery-certificate digital-certificate">
+              <button
+                className="gallery-image-button"
+                onClick={openDigitalViewer}
+                aria-label="View Digital Application Fundamentals certificate"
+              >
+                <img
+                  src={digitalCertificate}
+                  alt="Digital Application Fundamentals Gold Category Certificate"
+                />
+              </button>
+            </div>
+
+            <div className="gallery-card-bottom">
+              <div className="gallery-card-label">
+                <h3>Digital Application Fundamentals</h3>
+                <span>FutureSkills Prime · Gold Category</span>
+              </div>
+
+              <button
+                className="description-button"
+                onClick={() =>
+                  showDescription(
+                    "Digital Application Fundamentals",
+                    "Successfully completed the Digital Application Fundamentals programme and achieved the Gold Category certificate through FutureSkills Prime, in association with NASSCOM."
+                  )
+                }
+              >
+                View Description ↗
+              </button>
+            </div>
+          </article>
+
         </div>
-
-        <h2>
-          Achievements & <span>Certifications</span>
-        </h2>
-
-        <p>
-          Milestones, recognitions and certifications that reflect my skills and growth.
-        </p>
-
-        <div className="achievement-heading-line" />
       </div>
 
-      {/* Achievement Card */}
-      <div className="achievement-showcase">
+      {/* FULL-SCREEN CERTIFICATE VIEWER */}
+      {viewerOpen && (
+        <div
+          className="certificate-lightbox"
+          onClick={() => setViewerOpen(false)}
+        >
+          <button
+            className="lightbox-close"
+            onClick={() => setViewerOpen(false)}
+            aria-label="Close viewer"
+          >
+            &times;
+          </button>
 
-        {/* Glossy Red Side Panel */}
-        <div className="achievement-side-panel">
-          <div className="achievement-award">
-            <Award size={80} strokeWidth={1.5} />
-            <span className="award-star">✦</span>
-          </div>
+          {viewerMode === "ey" ? (
+            <>
+              <span className="lightbox-counter">
+                {viewerIndex + 1} / 12
+              </span>
 
-          <div className="side-panel-text">
-            <span>LEARNING</span>
-            <span>GROWING</span>
-            <span>CREATING</span>
-          </div>
-        </div>
-
-        {/* Main Content */}
-        <div className="achievement-main-card">
-
-          <div className="achievement-details">
-            <span className="certificate-label">
-              <Award size={14} />
-              INTERNSHIP CERTIFICATE
-            </span>
-
-            <h3>3D Animation Artist Internship</h3>
-
-            <div className="achievement-company">
-              <Building2 size={18} />
-              <span>EMC Advertising Agency</span>
-              <span className="company-dot">·</span>
-              <span>Calicut</span>
-            </div>
-
-            <p className="achievement-description">
-              Completed a 60-hour internship contributing to motion
-              graphics and animation content for marketing and promotional
-              projects. Developed creative thinking, design skills and
-              visual storytelling.
-            </p>
-
-            {/* Date and Duration */}
-            <div className="achievement-meta">
-              <div className="meta-item">
-                <CalendarDays size={18} />
-                <span>June 2025</span>
-              </div>
-
-              <div className="meta-divider" />
-
-              <div className="meta-item">
-                <Clock size={18} />
-                <span>60 Hours</span>
-              </div>
-            </div>
-
-            {/* BOTH BUTTONS */}
-            <div className="achievement-buttons">
-              <a
-                href={CERTIFICATE}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="achievement-btn achievement-btn-primary"
+              <button
+                className="lightbox-arrow lightbox-prev"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  previousViewer();
+                }}
+                aria-label="Previous certificate"
               >
-                <ExternalLink size={18} />
-                <span>View Certificate</span>
-                <span className="btn-arrow">↗</span>
-              </a>
+                &#10094;
+              </button>
 
-              <a
-                href={CERTIFICATE}
-                download="3D-Animation-Internship-Certificate.pdf"
-                className="achievement-btn achievement-btn-secondary"
-              >
-                <Download size={18} />
-                <span>Download PDF</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Certificate Preview */}
-          <div className="achievement-preview-area">
-            <div className="certificate-preview">
-              <iframe
-                src={`${CERTIFICATE}#toolbar=0&navpanes=0&scrollbar=0`}
-                title="Internship Certificate Preview"
+              <img
+                key={viewerIndex}
+                src={certificates[viewerIndex]}
+                alt={`EY certificate ${viewerIndex + 1}`}
+                className="lightbox-image"
+                onClick={(event) => event.stopPropagation()}
               />
 
-              <div className="certificate-preview-overlay" />
-            </div>
+              <button
+                className="lightbox-arrow lightbox-next"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  nextViewer();
+                }}
+                aria-label="Next certificate"
+              >
+                &#10095;
+              </button>
 
-            <div className="preview-caption">
-              <Award size={15} />
-              <span>Certificate of Completion</span>
-            </div>
-          </div>
-
+              <span className="lightbox-hint">
+                Use arrow keys to navigate · ESC to close
+              </span>
+            </>
+          ) : (
+            <img
+              src={digitalCertificate}
+              alt="Digital Application Fundamentals Gold Certificate"
+              className="lightbox-image"
+              onClick={(event) => event.stopPropagation()}
+            />
+          )}
         </div>
-      </div>
+      )}
+
+      {/* DESCRIPTION POPUP */}
+      {descriptionOpen && (
+        <div
+          className="description-overlay"
+          onClick={() => setDescriptionOpen(false)}
+        >
+          <div
+            className="description-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              className="description-close"
+              onClick={() => setDescriptionOpen(false)}
+              aria-label="Close description"
+            >
+              &times;
+            </button>
+
+            <span className="modal-eyebrow">
+              ABOUT THIS ACHIEVEMENT
+            </span>
+
+            <h3>{activeTitle}</h3>
+            <p>{activeDescription}</p>
+
+            <button
+              className="modal-done-button"
+              onClick={() => setDescriptionOpen(false)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
